@@ -37,6 +37,6 @@ jobs:
           git config user.name bot
           git config user.email bot@users.noreply.github.com
       - name: వీడియో తయారీ, upload
-        run: "python make_videos (4).py"
+        run: python make_videos.py
         env:
           TEST: ${{ inputs.test }}
