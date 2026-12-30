@@ -1,0 +1,42 @@
+name: daily-videos
+on:
+  schedule:
+    - cron: "35 18 * * *"   # రోజూ రాత్రి 12:05 IST
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test: ఒక్క వీడియో, YouTube లో private (schedule లేదు)"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: daily-videos
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - name: Secrets ఉన్నాయా చూడు
+        run: |
+          for n in YT_CLIENT_ID YT_CLIENT_SECRET YT_REFRESH_TOKEN; do
+            if [ -z "${!n}" ]; then echo "::error::Secret $n లేదు"; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng fonts-noto-core libfribidi0
+          pip install -r requirements.txt
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+      - name: వీడియో తయారీ, upload
+        run: python make_videos.py
+        env:
+          TEST: ${{ inputs.test }}
